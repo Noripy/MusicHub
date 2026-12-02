@@ -19,7 +19,7 @@
 # 1) base — dev / prod が共通で継承する「実行時の土台」
 #    ここには “動かすのに必要な” ライブラリだけを入れる（ビルド用は入れない）
 ###############################################################################
-FROM docker.io/library/ruby:4.0.6-slim@sha256:58479f164d5947f852da27a4436c89bb986a811f959c40552bc7f6ccaabcc9c9 AS base
+FROM docker.io/library/ruby:4.0.10-slim@sha256:ccc3afdcf3fdf474e7faea6b82ee071e5744c1c045bbf126cc9ecd407f8ce0df AS base
 WORKDIR /rails
 
 # 実行時に必要な OS パッケージ
