@@ -4,8 +4,9 @@ class EventsController < ApplicationController
   end
 
   def show
-    @event = Current.user.events.includes(:track_entries).find(params[:id])
-    @track_entries = @event.track_entries.order(created_at: :asc)
+    @event = Current.user.events.find(params[:id])
+    # to_a で一度だけ読み込み、ビューの件数表示（size）・有無判定（any?）・一覧で使い回す。
+    @track_entries = @event.track_entries.order(created_at: :asc).to_a
   end
 
   def new

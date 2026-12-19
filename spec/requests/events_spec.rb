@@ -114,6 +114,16 @@ RSpec.describe "Events", type: :request do
         get event_path(event)
         expect(response.body).to include("未識別")
       end
+
+      it "楽曲の取得は1回のクエリで済む（件数表示・有無判定・一覧で使い回す）" do
+        3.times { create(:track_entry, event: event) }
+        queries = []
+        counter = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?(%("track_entries")) }
+
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get event_path(event) }
+
+        expect(queries.size).to eq(1)
+      end
     end
 
     context "ログイン済み・他のユーザーのイベント" do
