@@ -116,6 +116,34 @@ RSpec.describe "Passwords", type: :request do
       end
     end
 
+    context "パスワードが空" do
+      it "パスワードが更新されない" do
+        original_digest = user.password_digest
+        put password_path(user.password_reset_token), params: { password: "", password_confirmation: "" }
+        expect(user.reload.password_digest).to eq(original_digest)
+      end
+
+      it "ログイン中のセッションは破棄されない" do
+        session_record = user.sessions.create!(user_agent: "test", ip_address: "127.0.0.1")
+        put password_path(user.password_reset_token), params: { password: "", password_confirmation: "" }
+        expect(Session.exists?(session_record.id)).to be true
+      end
+
+      it "edit_password_path へ戻り、入力を促すメッセージが出る" do
+        token = user.password_reset_token
+        put password_path(token), params: { password: "", password_confirmation: "" }
+        expect(response).to redirect_to(edit_password_path(token))
+        expect(flash[:alert]).to eq("新しいパスワードを入力してください。")
+      end
+
+      it "パラメータ自体が無くても成功扱いにならない" do
+        token = user.password_reset_token
+        put password_path(token)
+        expect(response).to redirect_to(edit_password_path(token))
+        expect(flash[:notice]).to be_nil
+      end
+    end
+
     context "期限切れトークン" do
       it "パスワードが更新されず new_password_path へリダイレクトされる" do
         token = user.password_reset_token

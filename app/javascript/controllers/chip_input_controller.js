@@ -8,6 +8,9 @@ export default class extends Controller {
   static values = { name: String }
 
   add(event) {
+    // 日本語入力の変換確定の Enter ではチップにしない。
+    // Safari は確定の Enter で isComposing が false になるため keyCode 229 も見る。
+    if (event.isComposing || event.keyCode === 229) return
     if (event.key !== "Enter" && event.key !== ",") return
     event.preventDefault()
     this.commit()

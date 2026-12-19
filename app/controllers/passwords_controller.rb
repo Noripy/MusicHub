@@ -18,6 +18,12 @@ class PasswordsController < ApplicationController
   end
 
   def update
+    # has_secure_password は空文字のパスワードを「変更なし」として無視するため、
+    # 空のまま送られると何も変わらないのに成功扱いになり、全セッションも破棄されてしまう。
+    if params[:password].blank?
+      return redirect_to edit_password_path(params[:token]), alert: "新しいパスワードを入力してください。"
+    end
+
     if @user.update(params.permit(:password, :password_confirmation))
       @user.sessions.destroy_all
       redirect_to new_session_path, notice: "パスワードを再設定しました。"
